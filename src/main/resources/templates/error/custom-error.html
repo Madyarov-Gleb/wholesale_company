@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка</title>
+    <style>
+        body { font-family: 'Roboto', sans-serif; background:#f7f7f7; padding:40px; }
+        .box {
+            max-width:500px;
+            margin:auto;
+            background:white;
+            padding:25px;
+            border-radius:10px;
+            box-shadow:0 4px 10px rgba(0,0,0,0.1);
+            text-align:center;
+        }
+        h2 { color:#d9534f; }
+        a {
+            display:inline-block;
+            margin-top:20px;
+            padding:10px 18px;
+            background:#4CAF50;
+            color:white;
+            text-decoration:none;
+            border-radius:6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>Произошла ошибка</h2>
+    <p th:text="${errorMessage}">Описание ошибки</p>
+
+    <a href="/">На главную</a>
+</div>
+
+</body>
+</html>

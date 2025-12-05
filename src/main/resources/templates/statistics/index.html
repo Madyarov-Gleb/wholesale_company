@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Статистика</title>
+
+    <!-- стили можно заменить на ваш общий фрагмент -->
+    <style>
+        body { font-family: 'Roboto', sans-serif; padding: 24px; background:#f9f9f9; color:#222; }
+        h1 { font-size:28px; margin-bottom:16px; }
+        table { border-collapse: collapse; width: 85%; margin-bottom:18px; background:white; box-shadow:0 4px 8px rgba(0,0,0,0.05); }
+        th, td { padding:10px 12px; border:1px solid #e6e6e6; text-align:center; }
+        th { background:#4CAF50; color:white; }
+        .controls { margin: 12px 0 20px 0; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+        label { font-weight:500; }
+        input[type=date], input[type=number], select { padding:6px 8px; font-size:14px; }
+        button { padding:8px 14px; background:#4CAF50; color:white; border:none; border-radius:6px; cursor:pointer; }
+        a.back { display:inline-block; margin-bottom:12px; padding:8px 14px; background:#4CAF50; color:white; text-decoration:none; border-radius:6px; }
+        .chart-wrap { background:white; padding:16px; box-shadow:0 4px 8px rgba(0,0,0,0.05); border-radius:6px; width:85%; }
+    </style>
+
+    <!-- Подключаем Chart.js и адаптер moment -->
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-moment@1.0.0/dist/chartjs-adapter-moment.min.js"></script>
+</head>
+<body>
+
+<a class="back" th:href="@{/}">← На главную</a>
+
+<h1>Статистика</h1>
+
+<!-- ТОП 5: показываем ID товара (index из таблицы goods) -->
+<h2>Топ 5 популярных товаров</h2>
+<table>
+    <thead>
+    <tr>
+        <th>ID товара</th>
+        <th>Название</th>
+        <th>Продано</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="good : ${topGoods}">
+        <td th:text="${good.id}">1</td>          <!-- теперь выводим реальный id товара -->
+        <td th:text="${good.name}">Название</td>
+        <td th:text="${good.salesSum}">0</td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- Форма выбора / ручного ввода и периода (период необязательный) -->
+<h2>Продажи товара за период</h2>
+<form method="get" class="controls">
+
+    <label>Ввести ID вручную:
+        <input type="number" name="manualGoodId" min="1" th:value="${manualGoodId}">
+    </label>
+
+    <label>Или выбрать товар:
+        <select name="selectedGoodId">
+            <option value="">-- выберите --</option>
+            <option th:each="g : ${goods}"
+                    th:value="${g.id}"
+                    th:text="${g.name}"
+                    th:selected="${selectedGoodId != null and selectedGoodId == g.id}">
+            </option>
+        </select>
+    </label>
+
+    <label>Начало:
+        <input type="date" name="start" th:value="${start}">
+    </label>
+
+    <label>Конец:
+        <input type="date" name="end" th:value="${end}">
+    </label>
+
+    <button type="submit">Показать</button>
+</form>
+
+<!-- Таблица продаж (если есть) -->
+<table th:if="${salesData != null}">
+    <thead>
+    <tr>
+        <th>Дата</th>
+        <th>Продано</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="row : ${salesData}">
+        <!-- row[0] уже LocalDate -->
+        <td th:text="${row[0].toString()}">2025-11-25</td>
+        <td th:text="${row[1]}">0</td>
+    </tr>
+    </tbody>
+</table>
+
+<!-- График -->
+<div class="chart-wrap" th:if="${dates != null}">
+    <canvas id="salesChart" width="1000" height="350"></canvas>
+    <!-- Вставляем корректные JS-массивы через thymeleaf (json) -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const labels = [[${dates}]];   // массив строк YYYY-MM-DD
+        const values = [[${values}]];  // массив чисел
+        /*]]>*/
+    </script>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const ctx = document.getElementById('salesChart').getContext('2d');
+
+        // Преобразуем в объекты {x: 'YYYY-MM-DD', y: value} чтобы Chart точно распознал timeline
+        const dataPoints = labels.map((d, i) => ({ x: d, y: values[i] }));
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                datasets: [{
+                    label: 'Продажи',
+                    data: dataPoints,
+                    borderColor: 'rgba(75, 135, 200, 1)',
+                    backgroundColor: 'rgba(75, 135, 200, 0.15)',
+                    pointRadius: 4,
+                    tension: 0.25,
+                    fill: true
+                }]
+            },
+            options: {
+                scales: {
+                    x: {
+                        type: 'time',
+                        time: {
+                            parser: 'YYYY-MM-DD',
+                            unit: 'day',
+                            displayFormats: { day: 'YYYY-MM-DD' }
+                        },
+                        title: { display: true, text: 'Дата' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Количество' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+        /*]]>*/
+    </script>
+</div>
+
+</body>
+</html>

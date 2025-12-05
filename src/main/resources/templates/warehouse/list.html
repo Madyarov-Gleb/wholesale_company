@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Склады</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-size: 18px;
+        }
+
+        td {
+            font-size: 16px;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+
+        a.button {
+            display: inline-block;
+            margin: 10px 0;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: 500;
+            color: white;
+            background-color: #4CAF50;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        a.button:hover {
+            background-color: #45a049;
+        }
+
+        .links {
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+<h1>Состояние складов</h1>
+
+<div class="links">
+    <a class="button" th:href="@{/warehouse/add}" sec:authorize="hasRole('ADMIN')">Добавить товар на склад</a>
+    <a class="button" th:href="@{/}">На главную</a>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>Товар</th>
+        <th>Склад 1</th>
+        <th>Склад 2</th>
+        <th>Всего</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="good : ${goodsList}">
+        <td th:text="${good.name}">Товар</td>
+        <td th:text="${warehouseService.getWarehouse1CountSafe(good)}">0</td>
+        <td th:text="${warehouseService.getWarehouse2CountSafe(good)}">0</td>
+        <td th:text="${warehouseService.getTotalQuantity(good)}">0</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: wholesale-company
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/db_wholesale_company
+    username: postgres
+    password: 09062005
+    driver-class-name: org.postgresql.Driver
+
+    jpa:
+      hibernate:
+        ddl-auto: update  # "validate", "update", "create", "create-drop"
+      show-sql: true
+      properties:
+        hibernate:
+          format_sql: true
+          dialect: org.hibernate.dialect.PostgreSQLDialect
+
+    thymeleaf:
+      cache: false
+
+  server:
+    port: 8080
+
+  logging:
+    level:
+      org.hibernate.SQL: DEBUG
+      org.hibernate.type.descriptor.sql.BasicBinder: TRACE
