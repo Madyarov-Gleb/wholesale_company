@@ -9,8 +9,6 @@ public class WholesaleCompanyApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(WholesaleCompanyApplication.class, args);
-		BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-		System.out.println("Admin: " + encoder.encode("password"));
 	}
 
 }

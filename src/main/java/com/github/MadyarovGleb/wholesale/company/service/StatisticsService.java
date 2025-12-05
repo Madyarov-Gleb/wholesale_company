@@ -4,7 +4,6 @@ import com.github.MadyarovGleb.wholesale.company.dao.Good;
 import com.github.MadyarovGleb.wholesale.company.dto.GoodSalesDTO;
 import com.github.MadyarovGleb.wholesale.company.repository.GoodRepository;
 import com.github.MadyarovGleb.wholesale.company.repository.SaleRepository;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;

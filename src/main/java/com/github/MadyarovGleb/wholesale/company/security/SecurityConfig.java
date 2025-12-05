@@ -15,7 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @RequiredArgsConstructor
-@EnableMethodSecurity // включает @PreAuthorize
+@EnableMethodSecurity
 public class SecurityConfig {
 
     private final CustomUserDetailsService userDetailsService;
@@ -26,13 +26,10 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // публичные страницы
                         .requestMatchers("/login", "/register", "/css/**", "/js/**").permitAll()
 
-                        // админские страницы
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
-                        // просмотр данных доступен для пользователя и админа
                         .requestMatchers(
                                 "/statistics/**",
                                 "/goods/**",
@@ -41,7 +38,6 @@ public class SecurityConfig {
                                 "/warehouse2/**"
                         ).hasAnyRole("USER", "ADMIN")
 
-                        // все остальные запросы требуют аутентификации
                         .anyRequest().authenticated()
                 )
                 .formLogin(login -> login

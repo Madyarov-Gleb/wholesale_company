@@ -29,15 +29,12 @@ public class StatisticsController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate end,
             Model model) {
 
-        // Список всех товаров для выпадающего списка
         List<Good> goods = statisticsService.getAllGoods();
         model.addAttribute("goods", goods);
 
-        // Топ 5 популярных товаров
         List<GoodSalesDTO> topGoods = statisticsService.getTop5Goods();
         model.addAttribute("topGoods", topGoods);
 
-        // Определяем какой товар выбран
         Long goodId = selectedGoodId != null ? selectedGoodId : manualGoodId;
         model.addAttribute("manualGoodId", manualGoodId);
         model.addAttribute("selectedGoodId", selectedGoodId);
@@ -45,14 +42,12 @@ public class StatisticsController {
         model.addAttribute("end", end);
 
         if (goodId != null) {
-            // Если даты не заданы, берем все возможные
             if (start == null) start = LocalDate.of(2000, 1, 1);
             if (end == null) end = LocalDate.now();
 
             List<Object[]> sales = statisticsService.getSalesByGoodBetweenDates(goodId, start, end);
             model.addAttribute("salesData", sales);
 
-            // Данные для графика
             List<String> dates = sales.stream()
                     .map(r -> r[0].toString())
                     .toList();
